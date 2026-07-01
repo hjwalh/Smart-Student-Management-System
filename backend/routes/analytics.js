@@ -11,7 +11,6 @@ router.get('/', (req, res) => {
       '/attendance/trends',
       '/class/:classId/performance',
       '/student/:studentId/performance',
-      '/department/:departmentId/stats',
     ],
   });
 });
@@ -179,12 +178,13 @@ router.get('/student/:studentId/performance', verifyToken, async (req, res) => {
     );
 
     // Subject-wise performance
+    // Use a simple subject performance query without joining grading scales
+    // (some deployments have older schemas that don't include grade_id)
     const [subjectPerformance] = await req.pool.query(
       `SELECT 
         s.subject_name,
         s.subject_code,
         m.total_marks,
-        m.grade,
         m.semester
        FROM marks m
        JOIN subjects s ON m.subject_id = s.id
@@ -212,55 +212,6 @@ router.get('/student/:studentId/performance', verifyToken, async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching student performance', error: error.message });
-  }
-});
-
-// Get department statistics
-router.get('/department/:departmentId/stats', verifyToken, async (req, res) => {
-  try {
-    const { departmentId } = req.params;
-
-    // Department info
-    const [[deptInfo]] = await req.pool.query(
-      'SELECT * FROM departments WHERE id = ?',
-      [departmentId]
-    );
-
-    if (!deptInfo) {
-      return res.status(404).json({ message: 'Department not found' });
-    }
-
-    // Student stats
-    const [[studentStats]] = await req.pool.query(
-      `SELECT 
-        COUNT(*) as total_students,
-        AVG(cgpa) as average_cgpa,
-        MAX(cgpa) as highest_cgpa,
-        MIN(cgpa) as lowest_cgpa
-       FROM students WHERE department_id = ? AND is_active = TRUE`,
-      [departmentId]
-    );
-
-    // Teacher stats
-    const [[teacherStats]] = await req.pool.query(
-      `SELECT COUNT(*) as total_teachers FROM teachers WHERE department_id = ? AND is_active = TRUE`,
-      [departmentId]
-    );
-
-    // Subject stats
-    const [[subjectStats]] = await req.pool.query(
-      `SELECT COUNT(*) as total_subjects FROM subjects WHERE department_id = ? AND is_active = TRUE`,
-      [departmentId]
-    );
-
-    res.json({
-      department: deptInfo,
-      studentStats,
-      teacherStats,
-      subjectStats,
-    });
-  } catch (error) {
-    res.status(500).json({ message: 'Error fetching department stats', error: error.message });
   }
 });
 

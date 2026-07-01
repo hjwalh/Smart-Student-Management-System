@@ -2,17 +2,17 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { verifyToken } = require('../middleware/auth');
+const { verifyToken, getJwtSecret } = require('../middleware/auth');
 
 // Register
 router.post('/register', async (req, res) => {
   try {
-    const { email, password, name, role } = req.body;
+    const { email, password, name, role = 'student' } = req.body;
     const pool = req.pool;
 
-    // Validate role
-    if (!['admin', 'teacher', 'student'].includes(role)) {
-      return res.status(400).json({ message: 'Invalid role' });
+    // Only self-registration as student is allowed.
+    if (role !== 'student') {
+      return res.status(403).json({ message: 'Only student self-registration is permitted' });
     }
 
     // Check if user exists
@@ -23,10 +23,13 @@ router.post('/register', async (req, res) => {
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
+    const [columns] = await pool.query('SHOW COLUMNS FROM users');
+    const hasPasswordHash = columns.some((column) => column.Field === 'password_hash');
+    const passwordColumn = hasPasswordHash ? 'password_hash' : 'password';
 
     // Insert user
     await pool.query(
-      'INSERT INTO users (email, password, name, role) VALUES (?, ?, ?, ?)',
+      `INSERT INTO users (email, ${passwordColumn}, name, role) VALUES (?, ?, ?, ?)`,
       [email, hashedPassword, name, role]
     );
 
@@ -62,44 +65,67 @@ router.post('/login', async (req, res) => {
     }
 
     // Verify password
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const storedPassword = user.password_hash || user.password;
+    const isPasswordValid = await bcrypt.compare(password, storedPassword);
     if (!isPasswordValid) {
-      const failedAttempts = (user.failed_login_attempts || 0) + 1;
-      const updates = [failedAttempts, null, user.id];
-      let sql = 'UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?';
+      const [columns] = await pool.query('SHOW COLUMNS FROM users');
+      const hasFailedAttempts = columns.some((column) => column.Field === 'failed_login_attempts');
+      const hasLockedUntil = columns.some((column) => column.Field === 'locked_until');
+      const hasLastLogin = columns.some((column) => column.Field === 'last_login');
 
-      if (failedAttempts >= 5) {
-        const lockUntil = new Date(Date.now() + 15 * 60 * 1000);
-        sql = 'UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?';
-        updates[1] = lockUntil;
+      if (hasFailedAttempts || hasLockedUntil) {
+        const failedAttempts = (user.failed_login_attempts || 0) + 1;
+        const updates = [failedAttempts, null, user.id];
+        let sql = 'UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?';
+
+        if (failedAttempts >= 5 && hasLockedUntil) {
+          const lockUntil = new Date(Date.now() + 15 * 60 * 1000);
+          updates[1] = lockUntil;
+        }
+
+        if (!hasFailedAttempts) {
+          sql = 'UPDATE users SET locked_until = ? WHERE id = ?';
+          updates.splice(0, 1);
+        } else if (!hasLockedUntil) {
+          sql = 'UPDATE users SET failed_login_attempts = ? WHERE id = ?';
+          updates.splice(1, 1);
+        }
+
+        await pool.query(sql, updates);
       }
-
-      await pool.query(sql, updates);
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
-    // Reset failed attempts and update last login
-    try {
-      await pool.query(
-        'UPDATE users SET failed_login_attempts = 0, locked_until = NULL, last_login = CURRENT_TIMESTAMP WHERE id = ?',
-        [user.id]
-      );
-    } catch (updateError) {
-      // Fallback for older schemas without last_login
-      if (updateError.code === 'ER_BAD_FIELD_ERROR') {
-        await pool.query(
-          'UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE id = ?',
-          [user.id]
-        );
-      } else {
-        throw updateError;
+    // Reset failed attempts and update last login if supported
+    const [columns] = await pool.query('SHOW COLUMNS FROM users');
+    const hasFailedAttempts = columns.some((column) => column.Field === 'failed_login_attempts');
+    const hasLockedUntil = columns.some((column) => column.Field === 'locked_until');
+    const hasLastLogin = columns.some((column) => column.Field === 'last_login');
+
+    if (hasFailedAttempts || hasLockedUntil || hasLastLogin) {
+      const parts = [];
+      const values = [];
+
+      if (hasFailedAttempts) {
+        parts.push('failed_login_attempts = ?');
+        values.push(0);
+      }
+      if (hasLockedUntil) {
+        parts.push('locked_until = NULL');
+      }
+      if (hasLastLogin) {
+        parts.push('last_login = CURRENT_TIMESTAMP');
+      }
+
+      if (parts.length > 0) {
+        await pool.query(`UPDATE users SET ${parts.join(', ')} WHERE id = ?`, [...values, user.id]);
       }
     }
 
     // Generate token
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role, name: user.name },
-      process.env.JWT_SECRET || 'secret',
+      getJwtSecret(),
       { expiresIn: '24h' }
     );
 

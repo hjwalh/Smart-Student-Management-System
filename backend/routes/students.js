@@ -6,31 +6,34 @@ const { verifyToken, authorize } = require('../middleware/auth');
 router.get('/', verifyToken, authorize(['admin', 'teacher']), async (req, res) => {
   try {
     const pool = req.pool;
-    let students;
+    const baseQuery = `
+      SELECT
+        u.id AS user_id,
+        u.name,
+        u.email,
+        u.is_active,
+        s.id,
+        s.enrollment_number,
+        NULL AS course,
+        COALESCE(s.current_semester, 1) AS semester,
+        NULL AS phone,
+        s.address,
+        s.date_of_birth,
+        COALESCE(s.batch_year, 2024) AS batch_year,
+        s.department_id,
+        s.cgpa
+      FROM users u
+      LEFT JOIN students s ON s.user_id = u.id
+      WHERE u.role = 'student'
+    `;
 
-    if (req.user.role === 'teacher') {
-      const [rows] = await pool.query(
-        `SELECT DISTINCT s.id, s.user_id, s.enrollment_number, s.date_of_birth, s.phone, s.address, s.semester
-         FROM students s
-         JOIN class_enrollment ce ON ce.student_id = s.user_id
-         JOIN classes c ON ce.class_id = c.id
-         WHERE c.teacher_id = ?`,
-        [req.user.id]
-      );
-      students = rows;
-    } else {
-      const [rows] = await pool.query(
-        'SELECT id, user_id, enrollment_number, date_of_birth, phone, address, semester FROM students'
-      );
-      students = rows;
-    }
-    
-    // Get user details for each student
-    const studentsWithUsers = await Promise.all(
-      students.map(async (student) => {
-        const [users] = await pool.query('SELECT id, name, email FROM users WHERE id = ?', [student.user_id]);
-        return { ...student, ...users[0] };
-      })
+    const teacherFilter = req.user.role === 'teacher'
+      ? `AND s.user_id IN (SELECT ce.student_id FROM class_enrollment ce JOIN classes c ON ce.class_id = c.id WHERE c.teacher_id = ?)`
+      : '';
+
+    const [studentsWithUsers] = await pool.query(
+      `${baseQuery}${teacherFilter}`,
+      req.user.role === 'teacher' ? [req.user.id] : []
     );
 
     res.json(studentsWithUsers);
@@ -51,7 +54,24 @@ router.get('/:id', verifyToken, async (req, res) => {
     }
 
     const [students] = await pool.query(
-      'SELECT * FROM students WHERE user_id = ?',
+      `SELECT
+         u.id AS user_id,
+         u.name,
+         u.email,
+         u.is_active,
+         s.id,
+         s.enrollment_number,
+         NULL AS course,
+         COALESCE(s.current_semester, 1) AS semester,
+         NULL AS phone,
+         s.address,
+         s.date_of_birth,
+         COALESCE(s.batch_year, 2024) AS batch_year,
+         s.department_id,
+         s.cgpa
+       FROM users u
+       LEFT JOIN students s ON s.user_id = u.id
+       WHERE u.id = ? AND u.role = 'student'`,
       [studentId]
     );
 
@@ -72,11 +92,11 @@ router.get('/:id', verifyToken, async (req, res) => {
 router.post('/', verifyToken, authorize(['admin']), async (req, res) => {
   try {
     const pool = req.pool;
-    const { user_id, enrollment_number, date_of_birth, phone, address, semester } = req.body;
+    const { user_id, enrollment_number, date_of_birth, address, semester } = req.body;
 
     await pool.query(
-      'INSERT INTO students (user_id, enrollment_number, date_of_birth, phone, address, semester) VALUES (?, ?, ?, ?, ?, ?)',
-      [user_id, enrollment_number, date_of_birth, phone, address, semester]
+      'INSERT INTO students (user_id, enrollment_number, date_of_birth, address, current_semester) VALUES (?, ?, ?, ?, ?)',
+      [user_id, enrollment_number, date_of_birth, address, semester || 1]
     );
 
     res.status(201).json({ message: 'Student created successfully' });
@@ -90,16 +110,20 @@ router.put('/:id', verifyToken, async (req, res) => {
   try {
     const pool = req.pool;
     const studentId = req.params.id;
-    const { phone, address } = req.body;
+    const { address } = req.body;
 
     // Check authorization
     if (req.user.role === 'student' && req.user.id !== parseInt(studentId)) {
       return res.status(403).json({ message: 'Cannot update other student profiles' });
     }
 
+    if (req.user.role === 'teacher') {
+      return res.status(403).json({ message: 'Teachers cannot update student profile details through this endpoint' });
+    }
+
     await pool.query(
-      'UPDATE students SET phone = ?, address = ? WHERE user_id = ?',
-      [phone, address, studentId]
+      'UPDATE students SET address = ? WHERE user_id = ?',
+      [address, studentId]
     );
 
     res.json({ message: 'Student updated successfully' });

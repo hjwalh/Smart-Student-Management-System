@@ -7,12 +7,24 @@ router.get('/', verifyToken, async (req, res) => {
   try {
     const pool = req.pool;
     const [teachers] = await pool.query(
-      `SELECT t.id, t.user_id, t.employee_id, t.department_id, t.qualification, t.specialization, 
-              t.experience_years, t.office_hours, t.is_active, u.name, u.email, d.name as department_name
-       FROM teachers t
-       JOIN users u ON t.user_id = u.id
+      `SELECT
+         u.id AS user_id,
+         u.name,
+         u.email,
+         u.is_active,
+         t.id,
+         t.employee_id,
+         t.department_id,
+         t.qualification,
+         t.specialization,
+         COALESCE(t.experience_years, 0) AS experience_years,
+         COALESCE(t.office_hours, NULL) AS office_hours,
+         COALESCE(t.is_active, u.is_active) AS teacher_is_active,
+         d.name AS department_name
+       FROM users u
+       LEFT JOIN teachers t ON t.user_id = u.id
        LEFT JOIN departments d ON t.department_id = d.id
-       WHERE t.is_active = TRUE`
+       WHERE u.role = 'teacher'`
     );
     
     res.json(teachers);
@@ -33,10 +45,24 @@ router.get('/:id', verifyToken, async (req, res) => {
     }
 
     const [teachers] = await pool.query(
-      `SELECT t.*, u.name, u.email, d.name as department_name FROM teachers t
-       JOIN users u ON t.user_id = u.id
+      `SELECT
+         u.id AS user_id,
+         u.name,
+         u.email,
+         u.is_active,
+         t.id,
+         t.employee_id,
+         t.department_id,
+         t.qualification,
+         t.specialization,
+         COALESCE(t.experience_years, 0) AS experience_years,
+         COALESCE(t.office_hours, NULL) AS office_hours,
+         COALESCE(t.is_active, u.is_active) AS teacher_is_active,
+         d.name AS department_name
+       FROM users u
+       LEFT JOIN teachers t ON t.user_id = u.id
        LEFT JOIN departments d ON t.department_id = d.id
-       WHERE t.user_id = ? AND t.is_active = TRUE`,
+       WHERE u.id = ? AND u.role = 'teacher'`,
       [teacherId]
     );
 

@@ -107,94 +107,113 @@ const Marks = () => {
 
   return (
     <div className="p-8">
-      <h1 className="text-3xl font-bold mb-6">Marks & Grades</h1>
-
-      {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-          {error}
+      <header className="page-header mb-8">
+        <div>
+          <h1 className="page-title">Marks & Grades</h1>
+          <p className="page-description">Track academic progress and update student scores with clarity.</p>
         </div>
-      )}
+      </header>
+
+      {error && <div className="alert-danger mb-6">{error}</div>}
 
       {user.role === 'teacher' && (
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg mb-6 hover:bg-blue-700"
-        >
+        <button onClick={() => setShowForm(!showForm)} className="button-primary mb-6">
           {showForm ? 'Cancel' : 'Add Marks'}
         </button>
       )}
 
       {showForm && user.role === 'teacher' && (
-        <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
-          <h2 className="text-xl font-semibold mb-4">Add Student Marks</h2>
-          <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
-            <input
-              type="number"
-              name="student_id"
-              placeholder="Student ID"
-              value={formData.student_id}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-              required
-            />
-            <input
-              type="number"
-              name="subject_id"
-              placeholder="Subject ID"
-              value={formData.subject_id}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-              required
-            />
-            <input
-              type="number"
-              name="class_id"
-              placeholder="Class ID"
-              value={formData.class_id}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-              required
-            />
-            <select
-              name="semester"
-              value={formData.semester}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-            >
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
-                <option key={sem} value={sem}>
-                  Semester {sem}
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              name="internal_marks"
-              placeholder="Internal Marks (0-100)"
-              value={formData.internal_marks}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-              min="0"
-              max="100"
-              step="0.5"
-              required
-            />
-            <input
-              type="number"
-              name="external_marks"
-              placeholder="External Marks (0-100)"
-              value={formData.external_marks}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-              min="0"
-              max="100"
-              step="0.5"
-              required
-            />
-            <button
-              type="submit"
-              className="col-span-2 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700"
-            >
+        <div className="form-panel mb-8">
+          <h2 className="text-2xl font-semibold mb-4">Add Student Marks</h2>
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="form-field">
+              <label htmlFor="student_id">Student ID</label>
+              <input
+                id="student_id"
+                type="number"
+                name="student_id"
+                placeholder="Student ID"
+                value={formData.student_id}
+                onChange={handleChange}
+                className="input-base"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="subject_id">Subject ID</label>
+              <input
+                id="subject_id"
+                type="number"
+                name="subject_id"
+                placeholder="Subject ID"
+                value={formData.subject_id}
+                onChange={handleChange}
+                className="input-base"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="class_id">Class ID</label>
+              <input
+                id="class_id"
+                type="number"
+                name="class_id"
+                placeholder="Class ID"
+                value={formData.class_id}
+                onChange={handleChange}
+                className="input-base"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="semester">Semester</label>
+              <select
+                id="semester"
+                name="semester"
+                value={formData.semester}
+                onChange={handleChange}
+                className="select-base"
+              >
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
+                  <option key={sem} value={sem}>
+                    Semester {sem}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="internal_marks">Internal Marks</label>
+              <input
+                id="internal_marks"
+                type="number"
+                name="internal_marks"
+                placeholder="Internal Marks (0-100)"
+                value={formData.internal_marks}
+                onChange={handleChange}
+                className="input-base"
+                min="0"
+                max="100"
+                step="0.5"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="external_marks">External Marks</label>
+              <input
+                id="external_marks"
+                type="number"
+                name="external_marks"
+                placeholder="External Marks (0-100)"
+                value={formData.external_marks}
+                onChange={handleChange}
+                className="input-base"
+                min="0"
+                max="100"
+                step="0.5"
+                required
+              />
+            </div>
+            <button type="submit" className="button-primary lg:col-span-2">
               Add Marks
             </button>
           </form>
@@ -202,99 +221,95 @@ const Marks = () => {
       )}
 
       {summary && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white p-5 rounded-lg shadow-sm border">
-            <p className="text-sm uppercase text-gray-500">Total Subjects</p>
-            <p className="text-3xl font-bold mt-2">{summary.totalSubjects}</p>
+        <div className="card-grid mb-8">
+          <div className="card-summary">
+            <h3>Total Subjects</h3>
+            <p>{summary.totalSubjects}</p>
           </div>
-
-          <div className="bg-white p-5 rounded-lg shadow-sm border">
-            <p className="text-sm uppercase text-gray-500">Average Total</p>
-            <p className="text-3xl font-bold mt-2">{summary.averageTotal}</p>
+          <div className="card-summary">
+            <h3>Average Total</h3>
+            <p>{summary.averageTotal}</p>
           </div>
-
-          <div className="bg-white p-5 rounded-lg shadow-sm border">
-            <p className="text-sm uppercase text-gray-500">Highest Marks</p>
-            <p className="text-3xl font-bold mt-2">{summary.highestTotal}</p>
+          <div className="card-summary">
+            <h3>Highest Marks</h3>
+            <p>{summary.highestTotal}</p>
           </div>
-
-          <div className="bg-white p-5 rounded-lg shadow-sm border">
-            <p className="text-sm uppercase text-gray-500">Lowest Marks</p>
-            <p className="text-3xl font-bold mt-2">{summary.lowestTotal}</p>
+          <div className="card-summary">
+            <h3>Lowest Marks</h3>
+            <p>{summary.lowestTotal}</p>
           </div>
         </div>
       )}
 
       {user.role === 'teacher' && summary && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white p-5 rounded-lg shadow-sm border">
-            <p className="text-sm uppercase text-gray-500">Average Grade Points</p>
-            <p className="text-3xl font-bold mt-2">{summary.averagePoints}</p>
+        <div className="card-grid mb-8">
+          <div className="card-summary">
+            <h3>Average Grade Points</h3>
+            <p>{summary.averagePoints}</p>
           </div>
-
-          <div className="bg-white p-5 rounded-lg shadow-sm border">
-            <p className="text-sm uppercase text-gray-500">Pass Rate</p>
-            <p className="text-3xl font-bold mt-2">{summary.passRate}%</p>
+          <div className="card-summary">
+            <h3>Pass Rate</h3>
+            <p>{summary.passRate}%</p>
           </div>
-
-          <div className="bg-white p-5 rounded-lg shadow-sm border">
-            <p className="text-sm uppercase text-gray-500">Passed Subjects</p>
-            <p className="text-3xl font-bold mt-2">{summary.passCount}</p>
+          <div className="card-summary">
+            <h3>Passed Subjects</h3>
+            <p>{summary.passCount}</p>
           </div>
-
-          <div className="bg-white p-5 rounded-lg shadow-sm border">
-            <p className="text-sm uppercase text-gray-500">Failed Subjects</p>
-            <p className="text-3xl font-bold mt-2">{summary.failCount}</p>
+          <div className="card-summary">
+            <h3>Failed Subjects</h3>
+            <p>{summary.failCount}</p>
           </div>
         </div>
       )}
 
       {user.role === 'student' && gpa !== null && (
-        <div className="mb-8">
-          <div className="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white rounded-xl p-6 shadow-lg">
-            <p className="text-sm uppercase tracking-widest opacity-90">Cumulative GPA</p>
-            <p className="text-5xl font-extrabold mt-3">{gpa}</p>
-            <p className="mt-2 text-sm text-white/80">This CGPA is based on your enrolled subjects and weighted score totals.</p>
-          </div>
+        <div className="card-panel mb-8">
+          <h2 className="text-2xl font-semibold mb-3">Cumulative GPA</h2>
+          <p className="text-5xl font-extrabold text-graphite">{gpa}</p>
+          <p className="mt-3 text-text-muted max-w-2xl">
+            This CGPA is based on your enrolled subjects and weighted score totals.
+          </p>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-100 border-b">
-            <tr>
-              <th className="px-6 py-3 text-left font-semibold">Subject</th>
-              <th className="px-6 py-3 text-left font-semibold">Semester</th>
-              <th className="px-6 py-3 text-left font-semibold">Credits</th>
-              <th className="px-6 py-3 text-left font-semibold">Internal</th>
-              <th className="px-6 py-3 text-left font-semibold">External</th>
-              <th className="px-6 py-3 text-left font-semibold">Total</th>
-              <th className="px-6 py-3 text-left font-semibold">Grade</th>
-              <th className="px-6 py-3 text-left font-semibold">Points</th>
-            </tr>
-          </thead>
-          <tbody>
-            {marks.map((mark) => {
-              const totalMarks = mark.total_marks ? Number(mark.total_marks) : 0;
-              return (
-              <tr key={mark.id} className="border-b hover:bg-gray-50">
-                <td className="px-6 py-3">{mark.subject_name || mark.subject}</td>
-                <td className="px-6 py-3">{mark.semester || 'N/A'}</td>
-                <td className="px-6 py-3">{mark.credits || '-'}</td>
-                <td className="px-6 py-3">{mark.internal_marks}</td>
-                <td className="px-6 py-3">{mark.external_marks}</td>
-                <td className="px-6 py-3 font-semibold">{totalMarks > 0 ? totalMarks.toFixed(2) : '-'}</td>
-                <td className="px-6 py-3">
-                  <span className="px-2 py-1 rounded-full text-sm font-semibold bg-blue-100 text-blue-800">
-                    {mark.gradeInfo?.grade || '-'}
-                  </span>
-                </td>
-                <td className="px-6 py-3">{mark.gradeInfo?.points || '-'}</td>
+      <div className="table-panel">
+        <div className="overflow-x-auto">
+          <table className="table-card">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Semester</th>
+                <th>Credits</th>
+                <th>Internal</th>
+                <th>External</th>
+                <th>Total</th>
+                <th>Grade</th>
+                <th>Points</th>
               </tr>
-            );
-            })}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {marks.map((mark) => {
+                const totalMarks = mark.total_marks ? Number(mark.total_marks) : 0;
+                return (
+                  <tr key={mark.id}>
+                    <td>{mark.subject_name || mark.subject}</td>
+                    <td>{mark.semester || 'N/A'}</td>
+                    <td>{mark.credits || '-'}</td>
+                    <td>{mark.internal_marks}</td>
+                    <td>{mark.external_marks}</td>
+                    <td className="font-semibold">{totalMarks > 0 ? totalMarks.toFixed(2) : '-'}</td>
+                    <td>
+                      <span className="badge badge-neutral">
+                        {mark.gradeInfo?.grade || '-'}
+                      </span>
+                    </td>
+                    <td>{mark.gradeInfo?.points || '-'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

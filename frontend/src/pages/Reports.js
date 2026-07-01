@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { pdfService, reportService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -10,16 +10,7 @@ const Reports = () => {
   const [error, setError] = useState('');
   const { user } = useAuth();
 
-  useEffect(() => {
-    if (!user) return;
-    if (user.role !== 'teacher') {
-      fetchReport();
-    } else {
-      setLoading(false);
-    }
-  }, [user]);
-
-  const fetchReport = async (selectedClassId) => {
+  const fetchReport = useCallback(async (selectedClassId) => {
     try {
       setLoading(true);
       let response;
@@ -44,7 +35,16 @@ const Reports = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    if (user.role !== 'teacher') {
+      fetchReport();
+    } else {
+      setLoading(false);
+    }
+  }, [user, fetchReport]);
 
   const downloadReport = () => {
     const element = document.createElement('a');
@@ -85,16 +85,16 @@ const Reports = () => {
 
   return (
     <div className="p-8">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <header className="page-header mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Reports & Analytics</h1>
+          <h1 className="page-title">Reports & Analytics</h1>
           {user.role === 'student' && (
             <div className="mt-3 flex flex-wrap gap-3 items-center">
-              <label className="text-sm font-medium text-gray-700">Semester:</label>
+              <label className="text-sm font-medium text-text-secondary">Semester:</label>
               <select
                 value={semester}
                 onChange={(e) => setSemester(Number(e.target.value))}
-                className="px-4 py-2 border border-gray-300 rounded-lg"
+                className="select-base"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
                   <option key={sem} value={sem}>
@@ -105,66 +105,53 @@ const Reports = () => {
             </div>
           )}
         </div>
-        <div className="flex gap-3">
-          <button
-            onClick={downloadReport}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
-          >
+        <div className="flex flex-wrap gap-3">
+          <button onClick={downloadReport} className="button-primary">
             Download Report
           </button>
           {user.role === 'student' && (
-            <button
-              onClick={downloadPdf}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-            >
+            <button onClick={downloadPdf} className="button-secondary">
               Download PDF
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert-danger mb-6">{error}</div>}
 
       {user.role === 'admin' && report?.institution_statistics && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h3 className="text-gray-600 font-semibold mb-2">Total Students</h3>
-            <p className="text-4xl font-bold text-blue-600">{report.institution_statistics.total_students}</p>
+        <div className="card-grid mb-8">
+          <div className="card-summary">
+            <h3>Total Students</h3>
+            <p>{report.institution_statistics.total_students}</p>
           </div>
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h3 className="text-gray-600 font-semibold mb-2">Total Teachers</h3>
-            <p className="text-4xl font-bold text-green-600">{report.institution_statistics.total_teachers}</p>
+          <div className="card-summary">
+            <h3>Total Teachers</h3>
+            <p>{report.institution_statistics.total_teachers}</p>
           </div>
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h3 className="text-gray-600 font-semibold mb-2">Total Subjects</h3>
-            <p className="text-4xl font-bold text-purple-600">{report.institution_statistics.total_subjects}</p>
+          <div className="card-summary">
+            <h3>Total Subjects</h3>
+            <p>{report.institution_statistics.total_subjects}</p>
           </div>
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h3 className="text-gray-600 font-semibold mb-2">Average GPA</h3>
-            <p className="text-4xl font-bold text-orange-600">{report.institution_statistics.average_gpa}</p>
+          <div className="card-summary">
+            <h3>Average GPA</h3>
+            <p>{report.institution_statistics.average_gpa}</p>
           </div>
         </div>
       )}
 
       {user.role === 'teacher' && (
-        <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
-          <h2 className="text-xl font-bold mb-4">Teacher Class Report</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="card-panel mb-8">
+          <h2 className="text-2xl font-semibold mb-4">Teacher Class Report</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4">
             <input
               type="text"
               value={classId}
               onChange={(e) => setClassId(e.target.value)}
               placeholder="Class ID"
-              className="px-4 py-2 border border-gray-300 rounded-lg"
+              className="input-base"
             />
-            <button
-              onClick={() => fetchReport(classId)}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-            >
+            <button onClick={() => fetchReport(classId)} className="button-primary">
               Load Class Report
             </button>
           </div>
@@ -172,32 +159,117 @@ const Reports = () => {
       )}
 
       {user.role === 'student' && report?.academic_performance && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h3 className="text-gray-600 font-semibold mb-2">Current GPA</h3>
-            <p className="text-4xl font-bold text-blue-600">{report.academic_performance.gpa}</p>
+        <div className="card-grid mb-8">
+          <div className="card-summary">
+            <h3>Current GPA</h3>
+            <p>{report.academic_performance.gpa}</p>
           </div>
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h3 className="text-gray-600 font-semibold mb-2">Total Credits</h3>
-            <p className="text-4xl font-bold text-green-600">{report.academic_performance.total_credits}</p>
+          <div className="card-summary">
+            <h3>Total Credits</h3>
+            <p>{report.academic_performance.total_credits}</p>
           </div>
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h3 className="text-gray-600 font-semibold mb-2">Average Score</h3>
-            <p className="text-4xl font-bold text-purple-600">{report.academic_performance.average_score}</p>
+          <div className="card-summary">
+            <h3>Average Score</h3>
+            <p>{report.academic_performance.average_score}</p>
           </div>
         </div>
       )}
 
       {report ? (
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-2xl font-bold mb-4">Details</h2>
-          <pre className="bg-gray-100 p-4 rounded-lg overflow-auto">
-            {JSON.stringify(report, null, 2)}
-          </pre>
+        <div className="card-panel">
+          <h2 className="text-2xl font-semibold mb-4">Details</h2>
+
+          {report.academic_performance ? (
+            <div className="section-grid">
+              <div className="card-panel">
+                <h3 className="text-lg font-semibold mb-3">Attendance</h3>
+                <div className="card-grid">
+                  <div className="card-summary">
+                    <h4 className="text-sm">Total Days</h4>
+                    <p>{report.attendance?.total_days ?? 'N/A'}</p>
+                  </div>
+                  <div className="card-summary">
+                    <h4 className="text-sm">Days Present</h4>
+                    <p>{report.attendance?.present_days ?? 'N/A'}</p>
+                  </div>
+                  <div className="card-summary">
+                    <h4 className="text-sm">Attendance %</h4>
+                    <p>{report.attendance?.attendance_percentage ?? 'N/A'}%</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="card-panel">
+                <h3 className="text-lg font-semibold mb-3">Marks</h3>
+                {report.marks?.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="table-card">
+                      <thead>
+                        <tr>
+                          <th>Subject</th>
+                          <th>Code</th>
+                          <th>Credits</th>
+                          <th>Semester</th>
+                          <th>Marks</th>
+                          <th>Grade</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {report.marks.map((m, idx) => (
+                          <tr key={idx}>
+                            <td>{m.subject_name || m.name || '—'}</td>
+                            <td>{m.subject_code || m.code || '—'}</td>
+                            <td>{m.credits ?? '—'}</td>
+                            <td>{m.semester ?? '—'}</td>
+                            <td>{m.total_marks ?? '—'}</td>
+                            <td>{m.grade ?? m.grade_point ?? '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-text-muted">No marks available.</p>
+                )}
+              </div>
+            </div>
+          ) : report.marks ? (
+            <div>
+              <h3 className="text-lg font-semibold mb-3">Class Marks</h3>
+              {report.marks?.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="table-card">
+                    <thead>
+                      <tr>
+                        <th>Student</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {report.marks.map((m, idx) => (
+                        <tr key={idx}>
+                          <td>{m.student_name || m.student_id}</td>
+                          <td>{m.subject_name || m.name}</td>
+                          <td>{m.total_marks}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-text-muted">No marks found for this class.</p>
+              )}
+            </div>
+          ) : (
+            <pre className="bg-surface-muted p-4 rounded-lg overflow-auto">
+              {JSON.stringify(report, null, 2)}
+            </pre>
+          )}
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <p className="text-gray-600">No report loaded yet. Select a class ID if you are a teacher.</p>
+        <div className="card-panel">
+          <p className="text-text-muted">No report loaded yet. Select a class ID if you are a teacher.</p>
         </div>
       )}
     </div>

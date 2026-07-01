@@ -3,7 +3,7 @@ const router = express.Router();
 const { verifyToken, authorize } = require('../middleware/auth');
 
 // Get all attendance records (Teacher & Admin)
-router.get('/', verifyToken, async (req, res) => {
+router.get('/', verifyToken, authorize(['admin', 'teacher']), async (req, res) => {
   try {
     const pool = req.pool;
     const { class_id, student_id, date_from, date_to } = req.query;
@@ -100,6 +100,11 @@ router.post('/', verifyToken, authorize(['teacher']), async (req, res) => {
       return res.status(400).json({ message: 'Invalid attendance status' });
     }
 
+    const [classRows] = await pool.query('SELECT teacher_id FROM classes WHERE id = ?', [class_id]);
+    if (classRows.length === 0 || classRows[0].teacher_id !== req.user.id) {
+      return res.status(403).json({ message: 'You are not authorized to record attendance for this class' });
+    }
+
     await pool.query(
       'INSERT INTO attendance (student_id, class_id, attendance_date, status) VALUES (?, ?, ?, ?)',
       [student_id, class_id, attendance_date, status]
@@ -119,6 +124,16 @@ router.put('/:id', verifyToken, authorize(['teacher']), async (req, res) => {
 
     if (!['Present', 'Absent', 'Late', 'Excused'].includes(status)) {
       return res.status(400).json({ message: 'Invalid attendance status' });
+    }
+
+    const [attendanceRows] = await pool.query('SELECT class_id FROM attendance WHERE id = ?', [req.params.id]);
+    if (attendanceRows.length === 0) {
+      return res.status(404).json({ message: 'Attendance record not found' });
+    }
+
+    const [classRows] = await pool.query('SELECT teacher_id FROM classes WHERE id = ?', [attendanceRows[0].class_id]);
+    if (classRows.length === 0 || classRows[0].teacher_id !== req.user.id) {
+      return res.status(403).json({ message: 'You are not authorized to update attendance for this class' });
     }
 
     await pool.query(

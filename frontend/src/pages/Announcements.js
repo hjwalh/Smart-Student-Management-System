@@ -63,97 +63,115 @@ const Announcements = () => {
 
   return (
     <div className="p-8">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">Announcements</h1>
+      <header className="page-header mb-8">
+        <div>
+          <h1 className="page-title">Announcements</h1>
+          <p className="page-description">Share updates and notices with your institution instantly.</p>
+        </div>
         {canCreate && (
-          <button
-            onClick={() => setShowCreate(!showCreate)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-          >
+          <button onClick={() => setShowCreate(!showCreate)} className="button-primary">
             {showCreate ? 'Cancel' : 'New Announcement'}
           </button>
         )}
-      </div>
+      </header>
 
-      {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert-danger mb-6">{error}</div>}
 
       {showCreate && canCreate && (
-        <form onSubmit={handleCreate} className="bg-white rounded-lg shadow-lg p-6 mb-8">
+        <form onSubmit={handleCreate} className="form-panel mb-8">
           <div className="grid gap-4 md:grid-cols-2">
-            <input
-              name="title"
-              value={formData.title}
+            <div className="form-field">
+              <label htmlFor="title">Title</label>
+              <input
+                id="title"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                placeholder="Title"
+                className="input-base"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="target_role">Target Audience</label>
+              <select
+                id="target_role"
+                name="target_role"
+                value={formData.target_role}
+                onChange={handleChange}
+                className="select-base"
+              >
+                <option value="all">All Users</option>
+                <option value="admin">Admin</option>
+                <option value="teacher">Teachers</option>
+                <option value="student">Students</option>
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="target_class_id">Class ID</label>
+              <input
+                id="target_class_id"
+                name="target_class_id"
+                value={formData.target_class_id}
+                onChange={handleChange}
+                placeholder="Class ID (optional)"
+                className="input-base"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="priority">Priority</label>
+              <select
+                id="priority"
+                name="priority"
+                value={formData.priority}
+                onChange={handleChange}
+                className="select-base"
+              >
+                <option value="medium">Medium Priority</option>
+                <option value="low">Low Priority</option>
+                <option value="high">High Priority</option>
+              </select>
+            </div>
+          </div>
+          <div className="form-field mt-4">
+            <label htmlFor="content">Content</label>
+            <textarea
+              id="content"
+              name="content"
+              value={formData.content}
               onChange={handleChange}
-              placeholder="Title"
-              className="px-4 py-2 border border-gray-300 rounded-lg"
+              className="textarea-base"
+              rows="5"
+              placeholder="Announcement content"
               required
             />
-            <select
-              name="target_role"
-              value={formData.target_role}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-            >
-              <option value="all">All Users</option>
-              <option value="admin">Admin</option>
-              <option value="teacher">Teachers</option>
-              <option value="student">Students</option>
-            </select>
-            <input
-              name="target_class_id"
-              value={formData.target_class_id}
-              onChange={handleChange}
-              placeholder="Class ID (optional)"
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-            />
-            <select
-              name="priority"
-              value={formData.priority}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-            >
-              <option value="medium">Medium Priority</option>
-              <option value="low">Low Priority</option>
-              <option value="high">High Priority</option>
-            </select>
           </div>
-          <textarea
-            name="content"
-            value={formData.content}
-            onChange={handleChange}
-            className="w-full mt-4 px-4 py-2 border border-gray-300 rounded-lg"
-            rows="5"
-            placeholder="Announcement content"
-            required
-          />
-          <button type="submit" className="mt-4 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+          <button type="submit" className="button-primary">
             Publish Announcement
           </button>
         </form>
       )}
 
-      <div className="grid gap-6">
+      <div className="section-grid">
         {announcements.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-lg p-8 text-center text-gray-600">
+          <div className="empty-state">
             No announcements available yet.
           </div>
         ) : (
           announcements.map((announcement) => (
-            <div key={announcement.id} className="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xl font-semibold">{announcement.title}</h2>
-                <span className="text-sm text-gray-500">{new Date(announcement.created_at).toLocaleDateString()}</span>
+            <div key={announcement.id} className="card-panel border border-surface-muted">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+                <div>
+                  <h2 className="text-xl font-semibold mb-2">{announcement.title}</h2>
+                  <p className="text-text-muted text-sm">{new Date(announcement.created_at).toLocaleDateString()}</p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-sm text-text-secondary">
+                  <span className="badge badge-neutral">Target: {announcement.target_role}</span>
+                  <span className="badge badge-warning">Priority: {announcement.priority}</span>
+                  {announcement.is_pinned && <span className="badge badge-success">Pinned</span>}
+                </div>
               </div>
-              <p className="text-gray-700 mb-4">{announcement.content}</p>
-              <div className="flex flex-wrap gap-3 text-sm text-gray-500">
-                <span>Target: {announcement.target_role}</span>
-                <span>Priority: {announcement.priority}</span>
-                {announcement.is_pinned && <span className="font-semibold text-blue-600">Pinned</span>}
-              </div>
+              <p className="text-text-secondary leading-7">{announcement.content}</p>
             </div>
           ))
         )}

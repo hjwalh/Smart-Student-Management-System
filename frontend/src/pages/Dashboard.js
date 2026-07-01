@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { studentService, teacherService, reportService } from '../services/api';
+import { studentService, reportService } from '../services/api';
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -36,106 +37,119 @@ const Dashboard = () => {
 
   return (
     <div className="p-8">
-      <h1 className="text-3xl font-bold mb-8">Welcome, {user.name}!</h1>
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Welcome back, {user.name}!</h1>
+          <p className="page-description">
+            Your learning dashboard brings student performance, attendance, and reports together in one polished workspace.
+          </p>
+        </div>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div className="card-grid mb-8">
         {user.role === 'admin' && (
           <>
-            <div className="bg-blue-500 text-white p-6 rounded-lg shadow-lg">
-              <h3 className="text-lg font-semibold mb-2">Total Students</h3>
-              <p className="text-3xl font-bold">{stats?.total_students || 0}</p>
+            <div className="card-summary">
+              <h3>Total Students</h3>
+              <p>{stats?.total_students || 0}</p>
             </div>
-            <div className="bg-green-500 text-white p-6 rounded-lg shadow-lg">
-              <h3 className="text-lg font-semibold mb-2">Total Teachers</h3>
-              <p className="text-3xl font-bold">{stats?.total_teachers || 0}</p>
+            <div className="card-summary">
+              <h3>Total Teachers</h3>
+              <p>{stats?.total_teachers || 0}</p>
             </div>
-            <div className="bg-purple-500 text-white p-6 rounded-lg shadow-lg">
-              <h3 className="text-lg font-semibold mb-2">Total Subjects</h3>
-              <p className="text-3xl font-bold">{stats?.total_subjects || 0}</p>
+            <div className="card-summary">
+              <h3>Total Subjects</h3>
+              <p>{stats?.total_subjects || 0}</p>
             </div>
-            <div className="bg-orange-500 text-white p-6 rounded-lg shadow-lg">
-              <h3 className="text-lg font-semibold mb-2">Avg GPA</h3>
-              <p className="text-3xl font-bold">{stats?.average_gpa || 0}</p>
+            <div className="card-summary">
+              <h3>Avg GPA</h3>
+              <p>{stats?.average_gpa || 0}</p>
             </div>
           </>
         )}
 
         {user.role === 'student' && (
           <>
-            <div className="bg-blue-500 text-white p-6 rounded-lg shadow-lg">
-              <h3 className="text-lg font-semibold mb-2">GPA</h3>
-              <p className="text-3xl font-bold">{stats?.gpa || 0}</p>
+            <div className="card-summary">
+              <h3>GPA</h3>
+              <p>{stats?.gpa || 0}</p>
             </div>
-            <div className="bg-green-500 text-white p-6 rounded-lg shadow-lg">
-              <h3 className="text-lg font-semibold mb-2">Courses</h3>
-              <p className="text-3xl font-bold">{stats?.marks_count || 0}</p>
+            <div className="card-summary">
+              <h3>Courses</h3>
+              <p>{stats?.marks_count || 0}</p>
             </div>
           </>
         )}
 
         {user.role === 'teacher' && (
-          <div className="bg-blue-500 text-white p-6 rounded-lg shadow-lg">
-            <h3 className="text-lg font-semibold mb-2">Students</h3>
-            <p className="text-3xl font-bold">{stats?.total_students || 0}</p>
+          <div className="card-summary">
+            <h3>Students</h3>
+            <p>{stats?.total_students || 0}</p>
           </div>
         )}
       </div>
 
-      <div className="bg-white rounded-lg shadow-lg p-6">
-        <h2 className="text-2xl font-bold mb-4">Quick Links</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="card-panel">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold">Quick Links</h2>
+            <p className="text-text-secondary mt-1">Jump into the sections you use most.</p>
+          </div>
+        </div>
+
+        <div className="section-grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {user.role === 'admin' && (
             <>
-              <a href="/students" className="block p-4 bg-blue-100 rounded-lg hover:bg-blue-200 transition">
-                <p className="font-semibold text-blue-800">Manage Students</p>
-              </a>
-              <a href="/teachers" className="block p-4 bg-green-100 rounded-lg hover:bg-green-200 transition">
-                <p className="font-semibold text-green-800">Manage Teachers</p>
-              </a>
-              <a href="/subjects" className="block p-4 bg-purple-100 rounded-lg hover:bg-purple-200 transition">
-                <p className="font-semibold text-purple-800">Manage Subjects</p>
-              </a>
-              <a href="/reports" className="block p-4 bg-orange-100 rounded-lg hover:bg-orange-200 transition">
-                <p className="font-semibold text-orange-800">View Reports</p>
-              </a>
+              <Link to="/students" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">Manage Students</p>
+              </Link>
+              <Link to="/teachers" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">Manage Teachers</p>
+              </Link>
+              <Link to="/subjects" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">Manage Subjects</p>
+              </Link>
+              <Link to="/reports" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">View Reports</p>
+              </Link>
             </>
           )}
 
           {user.role === 'teacher' && (
             <>
-              <a href="/attendance" className="block p-4 bg-blue-100 rounded-lg hover:bg-blue-200 transition">
-                <p className="font-semibold text-blue-800">Attendance</p>
-              </a>
-              <a href="/marks" className="block p-4 bg-green-100 rounded-lg hover:bg-green-200 transition">
-                <p className="font-semibold text-green-800">Enter Marks</p>
-              </a>
-              <a href="/attendance" className="block p-4 bg-purple-100 rounded-lg hover:bg-purple-200 transition">
-                <p className="font-semibold text-purple-800">My Classes</p>
-              </a>
-              <a href="/reports" className="block p-4 bg-orange-100 rounded-lg hover:bg-orange-200 transition">
-                <p className="font-semibold text-orange-800">Reports</p>
-              </a>
+              <Link to="/attendance" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">Attendance</p>
+              </Link>
+              <Link to="/marks" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">Enter Marks</p>
+              </Link>
+              <Link to="/attendance" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">My Classes</p>
+              </Link>
+              <Link to="/reports" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">Reports</p>
+              </Link>
             </>
           )}
 
           {user.role === 'student' && (
             <>
-              <a href="/attendance" className="block p-4 bg-blue-100 rounded-lg hover:bg-blue-200 transition">
-                <p className="font-semibold text-blue-800">My Attendance</p>
-              </a>
-              <a href="/marks" className="block p-4 bg-green-100 rounded-lg hover:bg-green-200 transition">
-                <p className="font-semibold text-green-800">My Marks</p>
-              </a>
-              <a href="/profile" className="block p-4 bg-purple-100 rounded-lg hover:bg-purple-200 transition">
-                <p className="font-semibold text-purple-800">My Profile</p>
-              </a>
-              <a href="/report-card" className="block p-4 bg-orange-100 rounded-lg hover:bg-orange-200 transition">
-                <p className="font-semibold text-orange-800">Report Card</p>
-              </a>
+              <Link to="/attendance" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">My Attendance</p>
+              </Link>
+              <Link to="/marks" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">My Marks</p>
+              </Link>
+              <Link to="/profile" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">My Profile</p>
+              </Link>
+              <Link to="/reports" className="block card-panel transition hover:-translate-y-0.5 hover:shadow-strong">
+                <p className="text-sm font-semibold text-fern">Report Card</p>
+              </Link>
             </>
           )}
         </div>
-      </div>
+      </section>
     </div>
   );
 };

@@ -108,75 +108,73 @@ const Analytics = () => {
 
   return (
     <div className="p-8">
-      <h1 className="text-3xl font-bold mb-6">Analytics & Insights</h1>
-
-      {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
-          {error}
+      <header className="page-header mb-8">
+        <div>
+          <h1 className="page-title">Analytics & Insights</h1>
+          <p className="page-description">Monitor trends and identify classroom opportunities with clear visual reporting.</p>
         </div>
-      )}
+      </header>
+
+      {error && <div className="alert-danger mb-6">{error}</div>}
 
       {user.role === 'admin' && stats && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-blue-500 text-white p-6 rounded-lg shadow-lg">
-            <p className="text-sm uppercase tracking-wide">Students</p>
-            <p className="text-3xl font-bold mt-4">{stats.users.total_students}</p>
+        <div className="card-grid mb-8">
+          <div className="card-summary">
+            <h3>Students</h3>
+            <p>{stats.users.total_students}</p>
           </div>
-          <div className="bg-green-500 text-white p-6 rounded-lg shadow-lg">
-            <p className="text-sm uppercase tracking-wide">Teachers</p>
-            <p className="text-3xl font-bold mt-4">{stats.users.total_teachers}</p>
+          <div className="card-summary">
+            <h3>Teachers</h3>
+            <p>{stats.users.total_teachers}</p>
           </div>
-          <div className="bg-purple-500 text-white p-6 rounded-lg shadow-lg">
-            <p className="text-sm uppercase tracking-wide">Subjects</p>
-            <p className="text-3xl font-bold mt-4">{stats.subjects.total_subjects}</p>
+          <div className="card-summary">
+            <h3>Subjects</h3>
+            <p>{stats.subjects.total_subjects}</p>
           </div>
-          <div className="bg-orange-500 text-white p-6 rounded-lg shadow-lg">
-            <p className="text-sm uppercase tracking-wide">Attendance %</p>
-            <p className="text-3xl font-bold mt-4">{(Number(stats?.attendance?.attendance_percentage ?? 0)).toFixed(2)}%</p>
+          <div className="card-summary">
+            <h3>Attendance %</h3>
+            <p>{(Number(stats?.attendance?.attendance_percentage ?? 0)).toFixed(2)}%</p>
           </div>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
-        <h2 className="text-2xl font-bold mb-4">Attendance Trends (Last 30 days)</h2>
+      <div className="card-panel chart-card mb-8">
+        <h2 className="text-2xl font-semibold mb-4">Attendance Trends (Last 30 days)</h2>
         {trendData?.length > 0 ? (
           <Line data={chartData} options={{ responsive: true, plugins: { legend: { position: 'bottom' } } }} />
         ) : (
-          <p className="text-gray-600">No attendance trend data available.</p>
+          <p className="text-text-muted">No attendance trend data available.</p>
         )}
       </div>
 
       {user.role === 'teacher' && (
-        <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
-          <h2 className="text-2xl font-bold mb-4">Class Performance</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div className="card-panel mb-8">
+          <h2 className="text-2xl font-semibold mb-4">Class Performance</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 mb-6">
             <input
               type="text"
               value={classId}
               onChange={(e) => setClassId(e.target.value)}
               placeholder="Class ID"
-              className="px-4 py-2 border border-gray-300 rounded-lg"
+              className="input-base"
             />
-            <button
-              onClick={loadClassPerformance}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-            >
+            <button onClick={loadClassPerformance} className="button-primary self-end">
               Load Class
             </button>
           </div>
           {classPerformance && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-slate-50 p-4 rounded-lg">
-                <p className="text-sm uppercase tracking-wide text-gray-500">Average Marks</p>
-                <p className="text-3xl font-bold mt-2 text-slate-900">{classPerformance.marksDistribution?.average_marks || 'N/A'}</p>
+            <div className="card-grid">
+              <div className="card-summary">
+                <h3>Average Marks</h3>
+                <p>{classPerformance.marksDistribution?.average_marks || 'N/A'}</p>
               </div>
-              <div className="bg-slate-50 p-4 rounded-lg">
-                <p className="text-sm uppercase tracking-wide text-gray-500">Highest Marks</p>
-                <p className="text-3xl font-bold mt-2 text-slate-900">{classPerformance.marksDistribution?.highest_marks || 'N/A'}</p>
+              <div className="card-summary">
+                <h3>Highest Marks</h3>
+                <p>{classPerformance.marksDistribution?.highest_marks || 'N/A'}</p>
               </div>
-              <div className="bg-slate-50 p-4 rounded-lg">
-                <p className="text-sm uppercase tracking-wide text-gray-500">Lowest Marks</p>
-                <p className="text-3xl font-bold mt-2 text-slate-900">{classPerformance.marksDistribution?.lowest_marks || 'N/A'}</p>
+              <div className="card-summary">
+                <h3>Lowest Marks</h3>
+                <p>{classPerformance.marksDistribution?.lowest_marks || 'N/A'}</p>
               </div>
             </div>
           )}
@@ -184,89 +182,88 @@ const Analytics = () => {
       )}
 
       {user.role === 'student' && classPerformance && (
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-2xl font-bold mb-4">Your Performance Summary</h2>
+        <div className="card-panel mb-8">
+          <h2 className="text-2xl font-semibold mb-4">Your Performance Summary</h2>
 
-          {/* Attendance stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            <div className="bg-slate-50 p-4 rounded-lg">
-              <p className="text-sm uppercase tracking-wide text-gray-500">Attendance %</p>
-              <p className="text-3xl font-bold mt-2 text-slate-900">{classPerformance.attendance?.attendance_percentage ?? 'N/A'}%</p>
+          <div className="card-grid mb-6">
+            <div className="card-summary">
+              <h3>Attendance %</h3>
+              <p>{classPerformance.attendance?.attendance_percentage ?? 'N/A'}%</p>
             </div>
-            <div className="bg-slate-50 p-4 rounded-lg">
-              <p className="text-sm uppercase tracking-wide text-gray-500">Days Present</p>
-              <p className="text-3xl font-bold mt-2 text-slate-900">{classPerformance.attendance?.present_days ?? 'N/A'}</p>
+            <div className="card-summary">
+              <h3>Days Present</h3>
+              <p>{classPerformance.attendance?.present_days ?? 'N/A'}</p>
             </div>
-            <div className="bg-slate-50 p-4 rounded-lg">
-              <p className="text-sm uppercase tracking-wide text-gray-500">Total Attendance Records</p>
-              <p className="text-3xl font-bold mt-2 text-slate-900">{classPerformance.attendance?.total_days ?? 'N/A'}</p>
+            <div className="card-summary">
+              <h3>Total Records</h3>
+              <p>{classPerformance.attendance?.total_days ?? 'N/A'}</p>
             </div>
           </div>
 
-          {/* Semester-wise performance table */}
-          <div className="mb-6">
-            <h3 className="text-xl font-semibold mb-3">Semester-wise Performance</h3>
-            {classPerformance.semesterPerformance?.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full bg-white">
-                  <thead>
-                    <tr>
-                      <th className="px-4 py-2 border">Semester</th>
-                      <th className="px-4 py-2 border">Subjects Taken</th>
-                      <th className="px-4 py-2 border">Average Marks</th>
-                      <th className="px-4 py-2 border">Highest</th>
-                      <th className="px-4 py-2 border">Lowest</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {classPerformance.semesterPerformance.map((s) => (
-                      <tr key={s.semester}>
-                        <td className="px-4 py-2 border">{s.semester}</td>
-                        <td className="px-4 py-2 border">{s.subjects_taken}</td>
-                        <td className="px-4 py-2 border">{Number(s.average_marks).toFixed(2)}</td>
-                        <td className="px-4 py-2 border">{s.highest_marks}</td>
-                        <td className="px-4 py-2 border">{s.lowest_marks}</td>
+          <div className="section-grid mb-6">
+            <div className="card-panel">
+              <h3 className="text-lg font-semibold mb-3">Semester-wise Performance</h3>
+              {classPerformance.semesterPerformance?.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="table-card">
+                    <thead>
+                      <tr>
+                        <th>Semester</th>
+                        <th>Subjects Taken</th>
+                        <th>Average Marks</th>
+                        <th>Highest</th>
+                        <th>Lowest</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="text-gray-600">No semester performance data available.</p>
-            )}
-          </div>
+                    </thead>
+                    <tbody>
+                      {classPerformance.semesterPerformance.map((s) => (
+                        <tr key={s.semester}>
+                          <td>{s.semester}</td>
+                          <td>{s.subjects_taken}</td>
+                          <td>{Number(s.average_marks).toFixed(2)}</td>
+                          <td>{s.highest_marks}</td>
+                          <td>{s.lowest_marks}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-text-muted">No semester performance data available.</p>
+              )}
+            </div>
 
-          {/* Subject-wise breakdown */}
-          <div>
-            <h3 className="text-xl font-semibold mb-3">Subject Performance Breakdown</h3>
-            {classPerformance.subjectPerformance?.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full bg-white">
-                  <thead>
-                    <tr>
-                      <th className="px-4 py-2 border">Subject</th>
-                      <th className="px-4 py-2 border">Code</th>
-                      <th className="px-4 py-2 border">Semester</th>
-                      <th className="px-4 py-2 border">Marks</th>
-                      <th className="px-4 py-2 border">Grade</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {classPerformance.subjectPerformance.map((sub, idx) => (
-                      <tr key={`${sub.subject_code}-${idx}`}>
-                        <td className="px-4 py-2 border">{sub.subject_name || sub.name || '—'}</td>
-                        <td className="px-4 py-2 border">{sub.subject_code || sub.code || '—'}</td>
-                        <td className="px-4 py-2 border">{sub.semester}</td>
-                        <td className="px-4 py-2 border">{sub.total_marks}</td>
-                        <td className="px-4 py-2 border">{sub.grade || '—'}</td>
+            <div className="card-panel">
+              <h3 className="text-lg font-semibold mb-3">Subject Performance Breakdown</h3>
+              {classPerformance.subjectPerformance?.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="table-card">
+                    <thead>
+                      <tr>
+                        <th>Subject</th>
+                        <th>Code</th>
+                        <th>Semester</th>
+                        <th>Marks</th>
+                        <th>Grade</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="text-gray-600">No subject performance data available.</p>
-            )}
+                    </thead>
+                    <tbody>
+                      {classPerformance.subjectPerformance.map((sub, idx) => (
+                        <tr key={`${sub.subject_code}-${idx}`}>
+                          <td>{sub.subject_name || sub.name || '—'}</td>
+                          <td>{sub.subject_code || sub.code || '—'}</td>
+                          <td>{sub.semester}</td>
+                          <td>{sub.total_marks}</td>
+                          <td>{sub.grade || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-text-muted">No subject performance data available.</p>
+              )}
+            </div>
           </div>
         </div>
       )}

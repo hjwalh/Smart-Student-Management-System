@@ -76,115 +76,134 @@ const Teachers = () => {
 
   return (
     <div className="p-8">
-      <h1 className="text-3xl font-bold mb-6">Teachers Management</h1>
-
-      {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-          {error}
+      <header className="page-header mb-8">
+        <div>
+          <h1 className="page-title">Teachers Management</h1>
+          <p className="page-description">Add staff, review faculty details, and manage teaching assignments.</p>
         </div>
-      )}
+      </header>
+
+      {error && <div className="alert-danger mb-6">{error}</div>}
 
       {user.role === 'admin' && (
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg mb-6 hover:bg-blue-700"
-        >
+        <button onClick={() => setShowForm(!showForm)} className="button-primary mb-6">
           {showForm ? 'Cancel' : 'Add Teacher'}
         </button>
       )}
 
       {showForm && user.role === 'admin' && (
-        <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
-          <h2 className="text-xl font-semibold mb-4">Add New Teacher</h2>
-          <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
-            <input
-              type="number"
-              name="user_id"
-              placeholder="User ID"
-              value={formData.user_id}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-              required
-            />
-            <input
-              type="text"
-              name="employee_id"
-              placeholder="Employee ID"
-              value={formData.employee_id}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-              required
-            />
-            <input
-              type="text"
-              name="department_id"
-              placeholder="Department ID"
-              value={formData.department_id}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-            />
-            <input
-              type="text"
-              name="qualification"
-              placeholder="Qualification"
-              value={formData.qualification}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
-            />
-            <input
-              type="text"
-              name="specialization"
-              placeholder="Specialization"
-              value={formData.specialization}
-              onChange={handleChange}
-              className="px-4 py-2 border border-gray-300 rounded-lg col-span-2"
-            />
-            <button
-              type="submit"
-              className="col-span-2 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700"
-            >
+        <div className="form-panel mb-8">
+          <h2 className="text-2xl font-semibold mb-4">Add New Teacher</h2>
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="form-field">
+              <label htmlFor="user_id">User ID</label>
+              <input
+                id="user_id"
+                type="number"
+                name="user_id"
+                placeholder="User ID"
+                value={formData.user_id}
+                onChange={handleChange}
+                className="input-base"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="employee_id">Employee ID</label>
+              <input
+                id="employee_id"
+                type="text"
+                name="employee_id"
+                placeholder="Employee ID"
+                value={formData.employee_id}
+                onChange={handleChange}
+                className="input-base"
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="department_id">Department ID</label>
+              <input
+                id="department_id"
+                type="text"
+                name="department_id"
+                placeholder="Department ID"
+                value={formData.department_id}
+                onChange={handleChange}
+                className="input-base"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="qualification">Qualification</label>
+              <input
+                id="qualification"
+                type="text"
+                name="qualification"
+                placeholder="Qualification"
+                value={formData.qualification}
+                onChange={handleChange}
+                className="input-base"
+              />
+            </div>
+            <div className="form-field lg:col-span-2">
+              <label htmlFor="specialization">Specialization</label>
+              <input
+                id="specialization"
+                type="text"
+                name="specialization"
+                placeholder="Specialization"
+                value={formData.specialization}
+                onChange={handleChange}
+                className="input-base"
+              />
+            </div>
+            <button type="submit" className="button-primary lg:col-span-2">
               Add Teacher
             </button>
           </form>
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-100 border-b">
-            <tr>
-              <th className="px-6 py-3 text-left font-semibold">Name</th>
-              <th className="px-6 py-3 text-left font-semibold">Email</th>
-              <th className="px-6 py-3 text-left font-semibold">Employee ID</th>
-              <th className="px-6 py-3 text-left font-semibold">Department</th>
-              <th className="px-6 py-3 text-left font-semibold">Qualification</th>
-              <th className="px-6 py-3 text-left font-semibold">Specialization</th>
-              {user.role === 'admin' && <th className="px-6 py-3 text-left font-semibold">Actions</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {teachers.map((teacher) => (
-              <tr key={teacher.id} className="border-b hover:bg-gray-50">
-                <td className="px-6 py-3">{teacher.name}</td>
-                <td className="px-6 py-3">{teacher.email}</td>
-                <td className="px-6 py-3">{teacher.employee_id}</td>
-                <td className="px-6 py-3">{teacher.department_name || 'N/A'}</td>
-                <td className="px-6 py-3">{teacher.qualification}</td>
-                <td className="px-6 py-3">{teacher.specialization}</td>
-                {user.role === 'admin' && (
-                  <td className="px-6 py-3">
-                    <button
-                      onClick={() => handleDelete(teacher.user_id)}
-                      className="text-red-600 hover:text-red-800 font-semibold"
-                    >
-                      Delete
-                    </button>
-                  </td>
-                )}
+      <div className="table-panel">
+        <div className="overflow-x-auto">
+          <table className="table-card">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Employee ID</th>
+                <th>Department</th>
+                <th>Qualification</th>
+                <th>Specialization</th>
+                <th>Experience</th>
+                {user.role === 'admin' && <th>Actions</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {teachers.map((teacher) => (
+                <tr key={teacher.id}>
+                  <td>{teacher.name}</td>
+                  <td>{teacher.email}</td>
+                  <td>{teacher.employee_id}</td>
+                  <td>{teacher.department_name || 'N/A'}</td>
+                  <td>{teacher.qualification || '—'}</td>
+                  <td>{teacher.specialization || '—'}</td>
+                  <td>{teacher.experience_years ?? 0} yrs</td>
+                  {user.role === 'admin' && (
+                    <td>
+                      <button
+                        onClick={() => handleDelete(teacher.user_id)}
+                        className="button-outline text-danger"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

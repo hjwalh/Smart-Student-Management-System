@@ -33,7 +33,11 @@ function isIgnorableSqlError(error) {
 }
 
 async function executeSqlFile(connection, filePath) {
-  const sql = fs.readFileSync(filePath, 'utf8');
+  let sql = fs.readFileSync(filePath, 'utf8');
+  sql = sql.replace(/^\s*DROP DATABASE IF EXISTS .*?;\s*$/m, '');
+  const escapedDbName = DB_NAME.replace(/`/g, '``');
+  sql = sql.replace(/\bssms\b/g, `\`${escapedDbName}\``);
+
   const statements = sql
     .split(/;\s*\n/)
     .map((stmt) => stmt.trim())
@@ -60,9 +64,11 @@ async function initializeDatabase() {
     multipleStatements: true,
   });
 
-  const schemaPath = path.join(__dirname, '..', 'database', 'schema.sql');
+  const defaultSchema = path.join(__dirname, '..', 'database', 'improved-schema.sql');
+  const legacySchema = path.join(__dirname, '..', 'database', 'schema.sql');
+  const schemaPath = fs.existsSync(defaultSchema) ? defaultSchema : legacySchema;
 
-  console.log('Initializing database schema...');
+  console.log(`Initializing database schema using: ${path.basename(schemaPath)}`);
   await executeSqlFile(connection, schemaPath);
   await connection.end();
   console.log('Database schema initialized.');
@@ -78,6 +84,14 @@ async function seedUsers() {
     connectionLimit: 10,
     queueLimit: 0,
   });
+
+  const [existingUserCountRows] = await pool.query('SELECT COUNT(*) AS count FROM users');
+  const existingUserCount = existingUserCountRows[0].count;
+  if (existingUserCount > 0) {
+    console.log(`Existing user records detected (${existingUserCount}); skipping sample user seeding.`);
+    await pool.end();
+    return;
+  }
 
   const users = [
     {
@@ -209,6 +223,12 @@ async function seedAcademicData() {
   });
 
   try {
+    const [existingClassRows] = await pool.query('SELECT COUNT(*) AS count FROM classes');
+    if (existingClassRows[0].count > 0) {
+      console.log('Existing academic records detected; skipping sample academic seeding.');
+      await pool.end();
+      return;
+    }
     const [studentRows] = await pool.query('SELECT id FROM users WHERE email = ? LIMIT 1', ['student@ssms.local']);
     const [teacherRows] = await pool.query('SELECT id FROM users WHERE email = ? LIMIT 1', ['teacher@ssms.local']);
 

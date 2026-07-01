@@ -6,9 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "init-db": "node init-db.js",
-    "postman-run": "newman run postman_collection.json -e postman_environment.json --reporters cli",
-    "postman-ci": "node run-postman.js"
+    "init-db": "node init-db.js"
   },
   "keywords": ["ssms", "student", "management"],
   "author": "",
@@ -18,16 +16,13 @@
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
-    "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^7.1.5",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.6.2",
-    "nodemon": "^3.0.1",
     "pdfkit": "^0.13.0"
-  }
-  ,
+  },
   "devDependencies": {
-    "newman": "^5.0.0"
+    "nodemon": "^3.0.1"
   }
 }

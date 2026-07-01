@@ -18,6 +18,7 @@ import Announcements from './pages/Announcements';
 import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
 import Unauthorized from './pages/Unauthorized';
+import NotFound from './pages/NotFound';
 
 function App() {
   return (
@@ -32,84 +33,87 @@ function App() {
             path="/*"
             element={
               <ProtectedRoute>
-                <div>
+                <div className="app-shell">
                   <Navbar />
-                  <Routes>
-                    <Route path="/dashboard" element={<Dashboard />} />
-                    <Route
-                      path="/students"
-                      element={
-                        <ProtectedRoute requiredRole={['admin', 'teacher']}>
-                          <Students />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/teachers"
-                      element={
-                        <ProtectedRoute requiredRole={['admin']}>
-                          <Teachers />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/subjects"
-                      element={
-                        <ProtectedRoute requiredRole={['admin']}>
-                          <Subjects />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/attendance"
-                      element={
-                        <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
-                          <Attendance />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/marks"
-                      element={
-                        <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
-                          <Marks />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/reports"
-                      element={
-                        <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
-                          <Reports />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/announcements"
-                      element={
-                        <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
-                          <Announcements />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/analytics"
-                      element={
-                        <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
-                          <Analytics />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/profile"
-                      element={
-                        <ProtectedRoute requiredRole={['student']}>
-                          <Profile />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route path="/" element={<Navigate to="/dashboard" />} />
-                  </Routes>
+                  <main className="page-shell">
+                    <Routes>
+                      <Route path="/dashboard" element={<Dashboard />} />
+                      <Route
+                        path="/students"
+                        element={
+                          <ProtectedRoute requiredRole={['admin', 'teacher']}>
+                            <Students />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/teachers"
+                        element={
+                          <ProtectedRoute requiredRole={['admin']}>
+                            <Teachers />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/subjects"
+                        element={
+                          <ProtectedRoute requiredRole={['admin']}>
+                            <Subjects />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/attendance"
+                        element={
+                          <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
+                            <Attendance />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/marks"
+                        element={
+                          <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
+                            <Marks />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/reports"
+                        element={
+                          <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
+                            <Reports />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/announcements"
+                        element={
+                          <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
+                            <Announcements />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/analytics"
+                        element={
+                          <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
+                            <Analytics />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/profile"
+                        element={
+                          <ProtectedRoute requiredRole={['admin', 'teacher', 'student']}>
+                            <Profile />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route path="*" element={<NotFound />} />
+                      <Route path="/" element={<Navigate to="/dashboard" />} />
+                    </Routes>
+                  </main>
                 </div>
               </ProtectedRoute>
             }

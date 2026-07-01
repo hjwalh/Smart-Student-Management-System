@@ -3,7 +3,6 @@
 -- IMPROVED PRODUCTION-READY DATABASE SCHEMA
 -- =========================================
 
-DROP DATABASE IF EXISTS ssms;
 CREATE DATABASE IF NOT EXISTS ssms;
 USE ssms;
 
@@ -63,7 +62,7 @@ CREATE TABLE students (
     date_of_birth DATE,
     batch_year INT,
     department_id INT,
-    cgpa DECIMAL(3,2) DEFAULT 0.00,
+    cgpa DECIMAL(4,2) DEFAULT 0.00,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

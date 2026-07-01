@@ -12,16 +12,26 @@ const Navbar = () => {
     navigate('/login');
   };
 
+  const navLink = (to, label) => (
+    <Link
+      to={to}
+      className="px-3 py-2 rounded-md transition duration-200 text-sm font-medium text-surface hover:bg-iron hover:text-celadon"
+      onClick={() => setIsMenuOpen(false)}
+    >
+      {label}
+    </Link>
+  );
+
   const roleLinks = () => {
     if (user?.role === 'admin') {
       return (
         <>
-          <Link to="/students" className="hover:bg-blue-700 px-3 py-2 rounded-md">Students</Link>
-          <Link to="/teachers" className="hover:bg-blue-700 px-3 py-2 rounded-md">Teachers</Link>
-          <Link to="/subjects" className="hover:bg-blue-700 px-3 py-2 rounded-md">Subjects</Link>
-          <Link to="/reports" className="hover:bg-blue-700 px-3 py-2 rounded-md">Reports</Link>
-          <Link to="/analytics" className="hover:bg-blue-700 px-3 py-2 rounded-md">Analytics</Link>
-          <Link to="/announcements" className="hover:bg-blue-700 px-3 py-2 rounded-md">Announcements</Link>
+          {navLink('/students', 'Students')}
+          {navLink('/teachers', 'Teachers')}
+          {navLink('/subjects', 'Subjects')}
+          {navLink('/reports', 'Reports')}
+          {navLink('/analytics', 'Analytics')}
+          {navLink('/announcements', 'Announcements')}
         </>
       );
     }
@@ -29,50 +39,64 @@ const Navbar = () => {
     if (user?.role === 'teacher') {
       return (
         <>
-          <Link to="/attendance" className="hover:bg-blue-700 px-3 py-2 rounded-md">Attendance</Link>
-          <Link to="/marks" className="hover:bg-blue-700 px-3 py-2 rounded-md">Marks</Link>
-          <Link to="/reports" className="hover:bg-blue-700 px-3 py-2 rounded-md">Reports</Link>
-          <Link to="/analytics" className="hover:bg-blue-700 px-3 py-2 rounded-md">Analytics</Link>
-          <Link to="/announcements" className="hover:bg-blue-700 px-3 py-2 rounded-md">Announcements</Link>
+          {navLink('/attendance', 'Attendance')}
+          {navLink('/marks', 'Marks')}
+          {navLink('/reports', 'Reports')}
+          {navLink('/analytics', 'Analytics')}
+          {navLink('/announcements', 'Announcements')}
         </>
       );
     }
 
-    // student
     return (
       <>
-        <Link to="/attendance" className="hover:bg-blue-700 px-3 py-2 rounded-md">Attendance</Link>
-        <Link to="/marks" className="hover:bg-blue-700 px-3 py-2 rounded-md">Marks</Link>
-        <Link to="/profile" className="hover:bg-blue-700 px-3 py-2 rounded-md">Profile</Link>
-        <Link to="/reports" className="hover:bg-blue-700 px-3 py-2 rounded-md">Reports</Link>
-        <Link to="/analytics" className="hover:bg-blue-700 px-3 py-2 rounded-md">Analytics</Link>
-        <Link to="/announcements" className="hover:bg-blue-700 px-3 py-2 rounded-md">Announcements</Link>
+        {navLink('/attendance', 'Attendance')}
+        {navLink('/marks', 'Marks')}
+        {navLink('/profile', 'Profile')}
+        {navLink('/reports', 'Reports')}
+        {navLink('/analytics', 'Analytics')}
+        {navLink('/announcements', 'Announcements')}
       </>
     );
   };
 
   return (
-    <nav className="bg-blue-600 text-white shadow">
+    <nav className="bg-graphite text-surface shadow-soft border-b border-surface-muted">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <div className="flex items-center">
-            <Link to="/dashboard" className="text-2xl font-bold">SSMS</Link>
+          <div className="flex items-center gap-4">
+            <Link to="/dashboard" className="text-2xl font-bold tracking-tight text-surface">
+              SSMS
+            </Link>
           </div>
 
-          <div className="hidden md:flex md:items-center md:space-x-6">
-            <Link to="/dashboard" className="hover:bg-blue-700 px-3 py-2 rounded-md">Dashboard</Link>
+          <div className="hidden md:flex md:items-center md:space-x-2">
+            {navLink('/dashboard', 'Dashboard')}
             {roleLinks()}
           </div>
 
-          <div className="flex items-center space-x-4">
-            <span className="text-sm">{user?.name}</span>
-            <button onClick={handleLogout} className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md">Logout</button>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-surface-muted hidden md:inline-block">{user?.name}</span>
+            <button
+              onClick={handleLogout}
+              className="rounded-full bg-danger px-4 py-2 text-sm font-semibold text-surface transition duration-200 hover:bg-[#b24f4f]"
+            >
+              Logout
+            </button>
 
-            {/* Mobile menu button */}
             <div className="md:hidden">
-              <button onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu" className="text-white p-2 focus:outline-none">
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                aria-label="Toggle menu"
+                className="text-surface p-2 rounded-md hover:bg-iron focus:outline-none focus:ring-2 focus:ring-celadon"
+              >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={isMenuOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d={isMenuOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'}
+                  />
                 </svg>
               </button>
             </div>
@@ -80,44 +104,45 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile menu panel */}
       {isMenuOpen && (
-        <div className="md:hidden bg-blue-600 text-white px-4 py-3">
-          <div className="flex flex-col space-y-2">
-            <Link to="/dashboard" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Dashboard</Link>
+        <div className="md:hidden bg-graphite text-surface px-4 py-3 border-t border-surface-muted">
+          <div className="flex flex-col gap-2">
+            {navLink('/dashboard', 'Dashboard')}
             {user?.role === 'admin' && (
               <>
-                <Link to="/students" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Students</Link>
-                <Link to="/teachers" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Teachers</Link>
-                <Link to="/subjects" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Subjects</Link>
-                <Link to="/reports" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Reports</Link>
-                <Link to="/analytics" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Analytics</Link>
-                <Link to="/announcements" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Announcements</Link>
+                {navLink('/students', 'Students')}
+                {navLink('/teachers', 'Teachers')}
+                {navLink('/subjects', 'Subjects')}
+                {navLink('/reports', 'Reports')}
+                {navLink('/analytics', 'Analytics')}
+                {navLink('/announcements', 'Announcements')}
               </>
             )}
-
             {user?.role === 'teacher' && (
               <>
-                <Link to="/attendance" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Attendance</Link>
-                <Link to="/marks" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Marks</Link>
-                <Link to="/reports" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Reports</Link>
-                <Link to="/analytics" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Analytics</Link>
-                <Link to="/announcements" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Announcements</Link>
+                {navLink('/attendance', 'Attendance')}
+                {navLink('/marks', 'Marks')}
+                {navLink('/reports', 'Reports')}
+                {navLink('/analytics', 'Analytics')}
+                {navLink('/announcements', 'Announcements')}
               </>
             )}
-
             {user?.role === 'student' && (
               <>
-                <Link to="/attendance" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Attendance</Link>
-                <Link to="/marks" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Marks</Link>
-                <Link to="/profile" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Profile</Link>
-                <Link to="/reports" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Reports</Link>
-                <Link to="/analytics" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Analytics</Link>
-                <Link to="/announcements" onClick={() => setIsMenuOpen(false)} className="px-3 py-2 rounded-md">Announcements</Link>
+                {navLink('/attendance', 'Attendance')}
+                {navLink('/marks', 'Marks')}
+                {navLink('/profile', 'Profile')}
+                {navLink('/reports', 'Reports')}
+                {navLink('/analytics', 'Analytics')}
+                {navLink('/announcements', 'Announcements')}
               </>
             )}
-
-            <button onClick={handleLogout} className="bg-red-600 mt-2 px-4 py-2 rounded-md">Logout</button>
+            <button
+              onClick={handleLogout}
+              className="mt-2 rounded-full bg-danger px-4 py-2 text-sm font-semibold text-surface transition duration-200 hover:bg-[#b24f4f]"
+            >
+              Logout
+            </button>
           </div>
         </div>
       )}

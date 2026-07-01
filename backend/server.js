@@ -12,7 +12,6 @@ const {
   corsHeaders,
   securityErrorHandler,
   helmet,
-  mongoSanitize,
 } = require('./middleware/security');
 
 dotenv.config();
@@ -27,9 +26,7 @@ app.use(apiLimiter); // General rate limiting
 // Standard middleware
 app.use(cors());
 app.use(express.json());
-app.use(mongoSanitize());
 app.use(validateInput); // Input validation
-app.use(auditLog); // Audit logging
 
 // MySQL Connection Pool
 const pool = mysql.createPool({
@@ -47,6 +44,7 @@ app.use((req, res, next) => {
   req.pool = pool;
   next();
 });
+app.use(auditLog); // Audit logging
 
 // Routes
 app.use('/api/auth', loginLimiter, require('./routes/auth'));
@@ -59,7 +57,6 @@ app.use('/api/reports', require('./routes/reports'));
 
 // NEW ROUTES
 app.use('/api/announcements', require('./routes/announcements'));
-app.use('/api/grades', require('./routes/grades'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/pdf', require('./routes/pdf-reports'));
 
@@ -76,8 +73,13 @@ app.use((req, res) => {
 // Error handling
 app.use(securityErrorHandler);
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ message: 'Internal server error', error: err.message });
+  if (process.env.NODE_ENV !== 'production') {
+    console.error(err.stack);
+  }
+  res.status(500).json({
+    message: 'Internal server error',
+    ...(process.env.NODE_ENV !== 'production' ? { error: err.message } : {}),
+  });
 });
 
 const PORT = process.env.PORT || 5000;

@@ -158,6 +158,11 @@ router.post('/', verifyToken, authorize(['teacher']), async (req, res) => {
     const pool = req.pool;
     const { student_id, subject_id, class_id, semester, internal_marks, external_marks } = req.body;
 
+    const [classRows] = await pool.query('SELECT teacher_id FROM classes WHERE id = ?', [class_id]);
+    if (classRows.length === 0 || classRows[0].teacher_id !== req.user.id) {
+      return res.status(403).json({ message: 'You are not authorized to add marks for this class' });
+    }
+
     // Calculate total marks (weighted average)
     const total_marks = (internal_marks * 0.4) + (external_marks * 0.6);
 
@@ -182,6 +187,16 @@ router.put('/:id', verifyToken, authorize(['teacher']), async (req, res) => {
   try {
     const pool = req.pool;
     const { internal_marks, external_marks } = req.body;
+
+    const [markRows] = await pool.query('SELECT class_id FROM marks WHERE id = ?', [req.params.id]);
+    if (markRows.length === 0) {
+      return res.status(404).json({ message: 'Marks record not found' });
+    }
+
+    const [classRows] = await pool.query('SELECT teacher_id FROM classes WHERE id = ?', [markRows[0].class_id]);
+    if (classRows.length === 0 || classRows[0].teacher_id !== req.user.id) {
+      return res.status(403).json({ message: 'You are not authorized to update marks for this class' });
+    }
 
     const total_marks = (internal_marks * 0.4) + (external_marks * 0.6);
 
