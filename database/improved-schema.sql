@@ -281,7 +281,7 @@ CREATE TABLE analytics (
 
 -- INSERT ADMIN USER
 INSERT INTO users (name, email, password, role, is_active)
-VALUES ('Admin User', 'admin@ssms.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'admin', TRUE);
+VALUES ('Admin User', 'admin@ssms.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'admin', TRUE);
 
 -- INSERT DEPARTMENTS
 INSERT INTO departments (code, name, description, is_active)
@@ -295,11 +295,11 @@ VALUES
 -- INSERT TEACHER USERS
 INSERT INTO users (name, email, password, role, is_active)
 VALUES
-('Dr. Rajesh Sharma', 'rajesh@ssms.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'teacher', TRUE),
-('Prof. Anita Patel', 'anita@ssms.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'teacher', TRUE),
-('Dr. Kunal Mehta', 'kunal@ssms.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'teacher', TRUE),
-('Prof. Sneha Joshi', 'sneha@ssms.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'teacher', TRUE),
-('Dr. Vivek Shah', 'vivek@ssms.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'teacher', TRUE);
+('Dr. Rajesh Sharma', 'rajesh@ssms.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'teacher', TRUE),
+('Prof. Anita Patel', 'anita@ssms.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'teacher', TRUE),
+('Dr. Kunal Mehta', 'kunal@ssms.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'teacher', TRUE),
+('Prof. Sneha Joshi', 'sneha@ssms.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'teacher', TRUE),
+('Dr. Vivek Shah', 'vivek@ssms.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'teacher', TRUE);
 
 -- INSERT TEACHERS DATA
 INSERT INTO teachers (user_id, employee_id, department_id, qualification, specialization, experience_years, is_active)
@@ -313,16 +313,16 @@ VALUES
 -- INSERT STUDENT USERS
 INSERT INTO users (name, email, password, role, is_active)
 VALUES
-('Aarav Patel', 'aarav@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE),
-('Riya Shah', 'riya@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE),
-('Vivaan Mehta', 'vivaan@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE),
-('Diya Joshi', 'diya@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE),
-('Krish Desai', 'krish@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE),
-('Anaya Trivedi', 'anaya@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE),
-('Yash Modi', 'yash@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE),
-('Kavya Shah', 'kavya@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE),
-('Aryan Patel', 'aryan@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE),
-('Mihika Jain', 'mihika@student.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36gZvWFm', 'student', TRUE);
+('Aarav Patel', 'aarav@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE),
+('Riya Shah', 'riya@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE),
+('Vivaan Mehta', 'vivaan@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE),
+('Diya Joshi', 'diya@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE),
+('Krish Desai', 'krish@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE),
+('Anaya Trivedi', 'anaya@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE),
+('Yash Modi', 'yash@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE),
+('Kavya Shah', 'kavya@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE),
+('Aryan Patel', 'aryan@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE),
+('Mihika Jain', 'mihika@student.com', '$2a$10$MvKHMj8awLvIHApCSeAOOecyPKzDjhLiDba72IRMoG9t4w.61YYuK', 'student', TRUE);
 
 -- INSERT STUDENTS DATA
 INSERT INTO students (user_id, enrollment_number, course, semester, phone, address, date_of_birth, batch_year, department_id, cgpa, is_active)

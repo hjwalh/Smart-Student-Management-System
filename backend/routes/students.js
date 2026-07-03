@@ -14,9 +14,9 @@ router.get('/', verifyToken, authorize(['admin', 'teacher']), async (req, res) =
         u.is_active,
         s.id,
         s.enrollment_number,
-        NULL AS course,
-        COALESCE(s.current_semester, 1) AS semester,
-        NULL AS phone,
+        s.course,
+        COALESCE(s.semester, 1) AS semester,
+        s.phone,
         s.address,
         s.date_of_birth,
         COALESCE(s.batch_year, 2024) AS batch_year,
@@ -61,9 +61,9 @@ router.get('/:id', verifyToken, async (req, res) => {
          u.is_active,
          s.id,
          s.enrollment_number,
-         NULL AS course,
-         COALESCE(s.current_semester, 1) AS semester,
-         NULL AS phone,
+         s.course,
+         COALESCE(s.semester, 1) AS semester,
+         s.phone,
          s.address,
          s.date_of_birth,
          COALESCE(s.batch_year, 2024) AS batch_year,
@@ -92,11 +92,11 @@ router.get('/:id', verifyToken, async (req, res) => {
 router.post('/', verifyToken, authorize(['admin']), async (req, res) => {
   try {
     const pool = req.pool;
-    const { user_id, enrollment_number, date_of_birth, address, semester } = req.body;
+    const { user_id, enrollment_number, course, date_of_birth, address, semester } = req.body;
 
     await pool.query(
-      'INSERT INTO students (user_id, enrollment_number, date_of_birth, address, current_semester) VALUES (?, ?, ?, ?, ?)',
-      [user_id, enrollment_number, date_of_birth, address, semester || 1]
+      'INSERT INTO students (user_id, enrollment_number, course, date_of_birth, address, semester) VALUES (?, ?, ?, ?, ?, ?)',
+      [user_id, enrollment_number, course || 'Undeclared', date_of_birth, address, semester || 1]
     );
 
     res.status(201).json({ message: 'Student created successfully' });

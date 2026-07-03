@@ -29,12 +29,11 @@ router.get('/student/:studentId/grades/:semester/pdf', verifyToken, async (req, 
 
     // Get grades
     const [grades] = await req.pool.query(
-      `SELECT m.*, s.name as subject_name, s.code as subject_code, gs.grade, gs.grade_point, s.credits
+      `SELECT m.*, s.subject_name AS subject_name, s.subject_code AS subject_code, s.credits
        FROM marks m
        JOIN subjects s ON m.subject_id = s.id
-       LEFT JOIN grading_scales gs ON m.grade_id = gs.id
        WHERE m.student_id = ? AND m.semester = ?
-       ORDER BY s.name ASC`,
+       ORDER BY s.subject_name ASC`,
       [studentId, semester]
     );
 
@@ -89,19 +88,19 @@ router.get('/student/:studentId/grades/:semester/pdf', verifyToken, async (req, 
     grades.forEach((grade) => {
       doc.text(grade.subject_code || '', col1, currentY);
       doc.text(grade.subject_name, col2, currentY);
-      doc.text(grade.internal_marks.toFixed(2), col3, currentY);
-      doc.text(grade.external_marks.toFixed(2), col4, currentY);
-      doc.text(grade.total_marks.toFixed(2), col5, currentY);
+      doc.text(Number(grade.internal_marks).toFixed(2), col3, currentY);
+      doc.text(Number(grade.external_marks).toFixed(2), col4, currentY);
+      doc.text(Number(grade.total_marks).toFixed(2), col5, currentY);
       doc.text(grade.grade || 'N/A', col6, currentY);
       currentY += rowHeight;
     });
 
     // Summary
     doc.moveDown(2);
-    const totalMarks = grades.reduce((sum, g) => sum + g.total_marks, 0);
+    const totalMarks = grades.reduce((sum, g) => sum + Number(g.total_marks), 0);
     const avgMarks = grades.length > 0 ? (totalMarks / grades.length).toFixed(2) : '0.00';
-    const highestMarks = grades.length > 0 ? Math.max(...grades.map(g => g.total_marks)).toFixed(2) : '0.00';
-    const lowestMarks = grades.length > 0 ? Math.min(...grades.map(g => g.total_marks)).toFixed(2) : '0.00';
+    const highestMarks = grades.length > 0 ? Math.max(...grades.map(g => Number(g.total_marks))).toFixed(2) : '0.00';
+    const lowestMarks = grades.length > 0 ? Math.min(...grades.map(g => Number(g.total_marks))).toFixed(2) : '0.00';
 
     doc.fontSize(11).text('Summary', { underline: true });
     doc.fontSize(10);
