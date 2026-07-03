@@ -163,13 +163,14 @@ router.post('/', verifyToken, authorize(['teacher']), async (req, res) => {
       return res.status(403).json({ message: 'You are not authorized to add marks for this class' });
     }
 
-    // Calculate total marks (weighted average)
+    // total_marks is a generated column in the database (internal*0.4 + external*0.6);
+    // compute the same value here only for the response payload.
     const total_marks = (internal_marks * 0.4) + (external_marks * 0.6);
 
     await pool.query(
-      `INSERT INTO marks (student_id, subject_id, class_id, semester, internal_marks, external_marks, total_marks) 
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [student_id, subject_id, class_id, semester, internal_marks, external_marks, total_marks]
+      `INSERT INTO marks (student_id, subject_id, class_id, semester, internal_marks, external_marks) 
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [student_id, subject_id, class_id, semester, internal_marks, external_marks]
     );
 
     const gradeInfo = calculateGrade(total_marks);
@@ -198,11 +199,12 @@ router.put('/:id', verifyToken, authorize(['teacher']), async (req, res) => {
       return res.status(403).json({ message: 'You are not authorized to update marks for this class' });
     }
 
+    // total_marks is a generated column; do not write to it directly.
     const total_marks = (internal_marks * 0.4) + (external_marks * 0.6);
 
     await pool.query(
-      'UPDATE marks SET internal_marks = ?, external_marks = ?, total_marks = ? WHERE id = ?',
-      [internal_marks, external_marks, total_marks, req.params.id]
+      'UPDATE marks SET internal_marks = ?, external_marks = ? WHERE id = ?',
+      [internal_marks, external_marks, req.params.id]
     );
 
     const gradeInfo = calculateGrade(total_marks);

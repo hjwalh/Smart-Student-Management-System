@@ -1,12 +1,8 @@
-import fs from 'fs';
-import path from 'path';
-import mysql from 'mysql2/promise';
-import bcrypt from 'bcryptjs';
-import dotenv from 'dotenv';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const fs = require('fs');
+const path = require('path');
+const mysql = require('mysql2/promise');
+const bcrypt = require('bcryptjs');
+const dotenv = require('dotenv');
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
@@ -36,7 +32,12 @@ async function executeSqlFile(connection, filePath) {
   let sql = fs.readFileSync(filePath, 'utf8');
   sql = sql.replace(/^\s*DROP DATABASE IF EXISTS .*?;\s*$/m, '');
   const escapedDbName = DB_NAME.replace(/`/g, '``');
-  sql = sql.replace(/\bssms\b/g, `\`${escapedDbName}\``);
+  // Only rewrite the database name where it identifies the schema (CREATE
+  // DATABASE / USE statements). A blanket \bssms\b replace also corrupts
+  // string literals such as seeded email addresses (e.g. admin@ssms.com).
+  sql = sql
+    .replace(/(CREATE\s+DATABASE\s+(?:IF\s+NOT\s+EXISTS\s+)?)`?ssms`?/gi, `$1\`${escapedDbName}\``)
+    .replace(/(\bUSE\s+)`?ssms`?/gi, `$1\`${escapedDbName}\``);
 
   const statements = sql
     .split(/;\s*\n/)
@@ -226,7 +227,6 @@ async function seedAcademicData() {
     const [existingClassRows] = await pool.query('SELECT COUNT(*) AS count FROM classes');
     if (existingClassRows[0].count > 0) {
       console.log('Existing academic records detected; skipping sample academic seeding.');
-      await pool.end();
       return;
     }
     const [studentRows] = await pool.query('SELECT id FROM users WHERE email = ? LIMIT 1', ['student@ssms.local']);
@@ -234,7 +234,6 @@ async function seedAcademicData() {
 
     if (studentRows.length === 0 || teacherRows.length === 0) {
       console.log('Sample student or teacher account not found; skipping academic seed data.');
-      await pool.end();
       return;
     }
 
@@ -248,7 +247,6 @@ async function seedAcademicData() {
     const [subjects] = await pool.query(`SELECT id, credits, ${subjectColumns} FROM subjects LIMIT 4`);
     if (subjects.length === 0) {
       console.log('No subjects found; skipping academic seed data.');
-      await pool.end();
       return;
     }
 
@@ -346,6 +344,7 @@ async function seedAcademicData() {
   }
 }
 
+async function seedBulkData() {
   // Bulk seed additional students if the total is low
   try {
     const connection = await mysql.createConnection({
@@ -585,11 +584,13 @@ async function seedAcademicData() {
   } catch (normErr) {
     console.error('Failed to normalize user names:', normErr.message);
   }
+}
 
 async function main() {
   await initializeDatabase();
   await seedUsers();
   await seedAcademicData();
+  await seedBulkData();
   console.log('Database initialization complete.');
 }
 

@@ -9,7 +9,7 @@ router.get('/', verifyToken, async (req, res) => {
     const userRole = req.user.role;
 
     let query = `
-      SELECT a.*, u.name as author_name 
+      SELECT a.*, a.message AS content, u.name as author_name 
       FROM announcements a
       JOIN users u ON a.created_by = u.id
       WHERE (a.target_role = 'all' OR a.target_role = ? OR a.created_by = ?)
@@ -45,7 +45,7 @@ router.get('/:id', verifyToken, async (req, res) => {
     const { id } = req.params;
 
     const [[announcement]] = await req.pool.query(
-      `SELECT a.*, u.name as author_name FROM announcements a
+      `SELECT a.*, a.message AS content, u.name as author_name FROM announcements a
        JOIN users u ON a.created_by = u.id
        WHERE a.id = ?`,
       [id]
@@ -74,7 +74,7 @@ router.post('/', verifyToken, authorize(['admin', 'teacher']), async (req, res) 
     }
 
     const [result] = await req.pool.query(
-      `INSERT INTO announcements (title, content, created_by, target_class_id, target_role, priority)
+      `INSERT INTO announcements (title, message, created_by, target_class_id, target_role, priority)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [title, content, req.user.id, target_class_id || null, target_role, priority]
     );
@@ -116,7 +116,7 @@ router.put('/:id', verifyToken, async (req, res) => {
       values.push(title);
     }
     if (content) {
-      updates.push('content = ?');
+      updates.push('message = ?');
       values.push(content);
     }
     if (target_role) {
